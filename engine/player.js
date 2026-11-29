@@ -18,6 +18,8 @@ import { buildShadowKit } from './v7.js';
 import { buildNameKit } from './v8.js';
 import { buildFlipKit } from './v9.js';
 import { buildLostKit } from './v10.js';
+import { buildClayKit, PRESETS_CLAY } from './clay.js';
+Object.assign(PRESETS, PRESETS_CLAY);
 Object.assign(PRESETS, PRESETS_V6);
 const QS = new URLSearchParams(location.search);
 import { evalCamera, applyCamera } from './camera.js';
@@ -76,6 +78,7 @@ export async function boot() {
   if (kit.includes('names')) buildNameKit(scene, W);
   if (kit.includes('flip')) buildFlipKit(scene, W);
   if (kit.includes('lost')) buildLostKit(scene, W);
+  if (kit.includes('clay')) buildClayKit(scene, W);
   W.Poses = Poses; W.THREE = THREE; W.GLASS_LIT = GLASS_LIT; W.GLASS_DARKM = GLASS_DARK;
 
   const rt = new THREE.WebGLRenderTarget(RW, RH, { type: THREE.HalfFloatType, samples: HQ ? MSAA : 0 });
@@ -284,6 +287,7 @@ export async function boot() {
   }
 
   function renderTime(time, { captions = true } = {}) {
+    const STEP = +(QS.get('step') || 0); if (STEP) time = Math.floor(time * STEP + 1e-6) / STEP; // stop-motion: hold poses
     let i = shotStarts.findLastIndex(s => s <= time + 1e-6); if (i < 0) i = 0;
     const shot = shots[i], st = timing.shots[i];
     if (i !== current) { resetWorld(shot); shot.setup && shot.setup(W); current = i; }
