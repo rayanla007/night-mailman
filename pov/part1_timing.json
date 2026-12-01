@@ -1,0 +1,170 @@
+[
+ {
+  "start": 0.4,
+  "end": 1.509,
+  "who": "you",
+  "text": "Wait. It's counting down?"
+ },
+ {
+  "start": 2.6,
+  "end": 3.099,
+  "who": "maya",
+  "text": "You opened it?!"
+ },
+ {
+  "start": 4.4,
+  "end": 5.683,
+  "who": "maya",
+  "text": "It literally says do not open."
+ },
+ {
+  "start": 7.6,
+  "end": 8.398,
+  "who": "you",
+  "text": "It won't close!"
+ },
+ {
+  "start": 9.8,
+  "end": 11.342,
+  "who": "maya",
+  "text": "Okay. Okay. Don't panic."
+ },
+ {
+  "start": 13.6,
+  "end": 14.514,
+  "who": "agent",
+  "text": "Hey! That's mine!"
+ },
+ {
+  "start": 16.0,
+  "end": 16.758,
+  "who": "maya",
+  "text": "Who is that guy?"
+ },
+ {
+  "start": 18.2,
+  "end": 19.712,
+  "who": "agent",
+  "text": "Nobody touch that case!"
+ },
+ {
+  "start": 21.6,
+  "end": 23.321,
+  "who": "attendant",
+  "text": "Sir! Sit down, please!"
+ },
+ {
+  "start": 23.8,
+  "end": 25.123,
+  "who": "agent",
+  "text": "Move! You don't understand!"
+ },
+ {
+  "start": 26.2,
+  "end": 27.483,
+  "who": "passenger",
+  "text": "What's going on back there?"
+ },
+ {
+  "start": 29.4,
+  "end": 30.737,
+  "who": "agent",
+  "text": "Kid. Give me the case."
+ },
+ {
+  "start": 32.0,
+  "end": 32.516,
+  "who": "you",
+  "text": "Why? What is it?"
+ },
+ {
+  "start": 34.2,
+  "end": 35.523,
+  "who": "agent",
+  "text": "Something you don't want to know."
+ },
+ {
+  "start": 36.6,
+  "end": 37.378,
+  "who": "maya",
+  "text": "Don't give it to him!"
+ },
+ {
+  "start": 38.8,
+  "end": 40.087,
+  "who": "maya",
+  "text": "There's a keypad! Type a code!"
+ },
+ {
+  "start": 41.0,
+  "end": 42.835,
+  "who": "you",
+  "text": "One, two, three, four..."
+ },
+ {
+  "start": 44.0,
+  "end": 45.084,
+  "who": "maya",
+  "text": "It took ten seconds off!"
+ },
+ {
+  "start": 46.2,
+  "end": 47.631,
+  "who": "agent",
+  "text": "Stop pressing things!"
+ },
+ {
+  "start": 48.6,
+  "end": 49.248,
+  "who": "agent",
+  "text": "Let go!"
+ },
+ {
+  "start": 50.2,
+  "end": 50.801,
+  "who": "you",
+  "text": "You let go!"
+ },
+ {
+  "start": 54.4,
+  "end": 55.311,
+  "who": "maya",
+  "text": "The masks just dropped!"
+ },
+ {
+  "start": 58.6,
+  "end": 60.935,
+  "who": "captain",
+  "text": "Attention. Whoever has the silver case..."
+ },
+ {
+  "start": 62.2,
+  "end": 63.823,
+  "who": "captain",
+  "text": "Bring it to the cockpit. Now."
+ },
+ {
+  "start": 65.4,
+  "end": 66.885,
+  "who": "agent",
+  "text": "Don't. Do not go up there."
+ },
+ {
+  "start": 68.6,
+  "end": 69.651,
+  "who": "maya",
+  "text": "The cockpit door is open..."
+ },
+ {
+  "start": 71.0,
+  "end": 71.822,
+  "who": "you",
+  "text": "Who do we trust?"
+ },
+ {
+  "start": 73.2,
+  "end": 74.147,
+  "who": "maya",
+  "text": "Ten seconds! Pick!"
+ }
+]
