@@ -1,0 +1,15 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>pov</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<style>body{margin:0;background:#000} canvas{width:270px}</style></head>
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<script type="module">
+const q = new URLSearchParams(location.search);
+for (const [w, st] of [['900', 'normal'], ['800', 'normal']]) { const f = new FontFace('Montserrat', `url(/node_modules/@fontsource/montserrat/files/montserrat-latin-${w}-normal.woff2)`, { weight: w, style: st }); document.fonts.add(await f.load()); }
+const mod = await import('/pov/' + (q.get('scene') || 'test_plane.js') + '?v=' + Date.now());
+const cv = document.getElementById('c'), x = cv.getContext('2d');
+await mod.init();
+window.__duration = mod.DURATION;
+window.renderAt = t => { x.setTransform(1, 0, 0, 1, 0, 0); mod.frame(x, t); return cv.toDataURL('image/jpeg', 0.92); };
+window.__ready = true;
+</script></body></html>

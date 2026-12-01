@@ -8,7 +8,7 @@ import path from 'node:path';
 import { spawn } from 'node:child_process';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
-const [scene, out, a3, a4] = process.argv.slice(2);
+const [scene, out, a3, a4] = process.argv.slice(2); const PAGE = process.env.PAGE || 'toon';
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.woff2': 'font/woff2', '.json': 'application/json' };
 const server = http.createServer((req, res) => {
   const p = path.join(ROOT, decodeURIComponent(req.url.split('?')[0]));
@@ -19,7 +19,7 @@ await new Promise(r => server.listen(0, r));
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 400, height: 800 } });
 page.on('pageerror', e => console.error('PAGE ERROR', e.message));
-await page.goto(`http://localhost:${server.address().port}/toon/index.html?scene=${scene}`);
+await page.goto(`http://localhost:${server.address().port}/${PAGE}/index.html?scene=${scene}`);
 await page.waitForFunction(() => window.__ready === true, null, { timeout: 60000 });
 const b64 = d => Buffer.from(d.split(',')[1], 'base64');
 if (out === 'stills') {
