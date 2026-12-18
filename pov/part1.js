@@ -75,7 +75,7 @@ function poseAgent(t) {
     if (t > 11.2) { const k = easeOut(seg(t, 11.2, 11.9)); A.J.waist.rotation.y = -0.9 * k; A.J.neck.rotation.y = -1.2 * k; A.look(-0.5 * k, 0); }
   } else if (t < 14.2) {
     const st = seg(t, 13.4, 14.2);
-    A.pose({ hipsY: lerp(-0.38, 0, st), hipL: [lerp(-1.5, 0, st), 0, 0], hipR: [lerp(-1.5, 0, st), 0, 0], kneeL: [lerp(1.5, 0, st), 0, 0], kneeR: [lerp(1.5, 0, st), 0, 0] });
+    A.pose({ hipsY: lerp(A.SITY, 0, st), hipL: [lerp(-1.5, 0, st), 0, 0], hipR: [lerp(-1.5, 0, st), 0, 0], kneeL: [lerp(1.5, 0, st), 0, 0], kneeR: [lerp(1.5, 0, st), 0, 0] });
     A.group.position.set(lerp(-0.56, -0.2, st), 0.02, -3.0); A.group.rotation.y = lerp(Math.PI, 0.2, ease(st)); A.face('angry'); A.look(0.3, 0);
   } else if (t < 29.0) {
     const wk = seg(t, 14.2, 21.0); const moving = t < 21.0;
@@ -118,7 +118,7 @@ function posePassengers(t) {
     if (!wake) { p.J.neck.rotation.set(0.25, 0, tilt); continue; }
     const sgn = s.x < 0 ? -1 : 1; p.face(t > 53 ? 'shocked' : 'scared');
     p.J.waist.rotation.y = 0.35 * sgn; p.J.neck.rotation.set(0, 0.55 * sgn, 0); p.look(0.3 * sgn, 0);
-    if (t > 53.4 && s.r < 6) p.pose({ hipsY: -0.38, hipL: [-1.5, 0, 0], hipR: [-1.5, 0, 0], kneeL: [1.5, 0, 0], kneeR: [1.5, 0, 0], shoulderL: [-2.4, 0, 0.2], shoulderR: [-2.4, 0, -0.2], elbowL: [-0.6, 0, 0], elbowR: [-0.6, 0, 0], neck: [-0.4, 0, 0] });
+    if (t > 53.4 && s.r < 6) p.pose({ hipsY: p.SITY, hipL: [-1.5, 0, 0], hipR: [-1.5, 0, 0], kneeL: [1.5, 0, 0], kneeR: [1.5, 0, 0], shoulderL: [-2.4, 0, 0.2], shoulderR: [-2.4, 0, -0.2], elbowL: [-0.6, 0, 0], elbowR: [-0.6, 0, 0], neck: [-0.4, 0, 0] });
   }
   const T = S.talker; const tk = t > 25.9 && t < 29.5;
   if (tk) { const p = T.p; p.sleep(false); p.J.waist.rotation.y = -1.0; p.J.neck.rotation.set(0, -1.3, 0); p.face('angry'); p.look(-0.3, 0); p.talk(speaking('passenger', t)); }
@@ -162,7 +162,7 @@ export function frame(x, t) {
   for (const m of S.masks) { m.g.visible = drop; if (!drop) continue; const d = easeOut(seg(t, 53.0 + (m.ph % 0.5), 53.45 + (m.ph % 0.5))); const L = 0.05 + 0.5 * d; m.tube.scale.y = L; m.tube.position.y = -L / 2; m.cup.position.y = -L; m.g.rotation.x = 0.35 * Math.sin(t * 3.1 + m.ph) * Math.exp(-(t - 53.4) * 0.25); m.g.rotation.z = 0.25 * Math.sin(t * 2.3 + m.ph * 2) * Math.exp(-(t - 53.4) * 0.25); }
   // emergency lighting
   const emer = t >= 52.5; const flick = t >= 52.5 && t < 53.6 ? (Math.sin(t * 47) > 0.2 ? 1 : 0.25) : 1;
-  S.hemi.intensity = (emer ? 1.7 : 2.6) * flick; S.hemi.color.set(emer ? '#ffd8d4' : '#fff0e4'); S.amb.intensity = (emer ? 0.7 : 1.1) * flick;
+  S.hemi.intensity = (emer ? 1.7 : 2.6) * flick; S.hemi.color.set(emer ? '#ffd8d4' : '#fff4ea'); S.amb.intensity = (emer ? 0.7 : 1.1) * flick;
   S.red.intensity = emer ? 2.5 + 1.2 * Math.sin(t * 6) : 0; S.strips.forEach(s => s.material.color.set(emer ? (Math.sin(t * 6) > 0 ? '#ff3a3a' : '#a01818') : '#fff4dc'));
   // cockpit door
   const dk = easeOut(seg(t, 68.2, 70.2)); S.door.rotation.y = -1.35 * dk; S.cockpitLight.intensity = 7 * dk;
@@ -185,7 +185,7 @@ export function frame(x, t) {
   if (typing) { const kk = pressKey >= 0 ? pressKey : Math.min(3, Math.max(0, Math.floor((t - 40.9) / 0.45))); const kp = new THREE.Vector3(); S.caseG.updateMatrixWorld(true); S.keys[kk].getWorldPosition(kp); gR = kp.add(new THREE.Vector3(0, 0.07 - 0.03 * pressK, 0.06)); point = [false, true]; }
   placeArms(S, camera, camPos, [gL, gR], point);
 
-  x.drawImage(R.render(scene, camera), 0, 0, W, H);
+  x.drawImage(R.render(scene, camera, t), 0, 0, W, H);
   if (emer) { x.save(); x.globalAlpha = 0.05 + 0.04 * Math.sin(t * 6); x.fillStyle = '#ff0000'; x.fillRect(0, 0, W, H); x.restore(); }
   if (err) { x.save(); x.globalAlpha = 0.25 * (Math.floor(t * 6) % 2); x.fillStyle = '#ff0000'; x.fillRect(0, 0, W, H); x.restore(); }
   grain(x);

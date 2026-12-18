@@ -164,7 +164,7 @@ export function frame(x, t) {
   placeArms(t, camPos, [gL, gR]);
 
   window.__dbg = () => { const rc = new THREE.Raycaster(); rc.setFromCamera(new THREE.Vector2(0, 0), camera); const h = rc.intersectObjects(scene.children, true).slice(0, 4); return { cam: camera.position.toArray().map(v => +v.toFixed(2)), hits: h.map(i => [i.object.geometry.type, i.object.material.type, +i.distance.toFixed(2), i.object.parent && i.object.parent.type]) }; };
-  const img = R.render(scene, camera);
+  const img = R.render(scene, camera, t);
   x.drawImage(img, 0, 0, W, H);
   grain(x);
   // HUD

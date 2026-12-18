@@ -1,7 +1,8 @@
 // Reusable plane-cabin set for the POV series: cabin, seats, passengers, Maya, the agent, the attendant,
 // the case (lid, keypad, LED), oxygen masks, cockpit door, POV arms, lights.
 import * as THREE from 'three';
-import { toon, flat, add, rbox, sph, cap, canvasTex, makePerson, lerp, clamp01 } from './pov.js';
+import { toon, flat, add, rbox, sph, cap, canvasTex, lerp, clamp01 } from './pov.js';
+import { makePerson } from './people.js';
 
 function sunsetTex() {
   return canvasTex(256, 384, (x, w, h) => {
@@ -18,21 +19,21 @@ const Y = new THREE.Vector3(0, 1, 0);
 
 export function buildCabin(scene) {
   const S = {};
-  S.hemi = new THREE.HemisphereLight('#fff0e4', '#8a88b8', 2.6); scene.add(S.hemi);
+  S.hemi = new THREE.HemisphereLight('#fff4ea', '#a0a6bc', 2.5); scene.add(S.hemi);
   S.sun = new THREE.DirectionalLight('#ffc8a0', 1.6); S.sun.position.set(6, 3, -2); scene.add(S.sun);
-  S.amb = new THREE.AmbientLight('#c8c8ec', 1.1); scene.add(S.amb);
+  S.amb = new THREE.AmbientLight('#dfe2ee', 1.0); scene.add(S.amb);
   S.red = new THREE.PointLight('#ff2020', 0, 9, 1.2); S.red.position.set(0, 2.1, -1.5); scene.add(S.red);
   S.cockpitLight = new THREE.PointLight('#fff6e0', 0, 8, 1.4); S.cockpitLight.position.set(0, 1.4, -11.2); scene.add(S.cockpitLight);
 
   const cab = new THREE.Group(); scene.add(cab); S.cab = cab;
-  const shell = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 30, 40, 1, true), toon('#d9d6e8', { side: THREE.BackSide })); shell.rotation.x = Math.PI / 2; shell.scale.set(1.95, 1.0, 1.45); shell.position.set(0, 0.95, -8); cab.add(shell);
+  const shell = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 30, 40, 1, true), toon('#cfd2dc', { side: THREE.BackSide })); shell.rotation.x = Math.PI / 2; shell.scale.set(1.95, 1.0, 1.45); shell.position.set(0, 0.95, -8); cab.add(shell);
   add(cab, new THREE.BoxGeometry(3.2, 0.05, 30), toon('#3a3f6a'), 0, -0.025, -8, { ink: false });
   add(cab, new THREE.BoxGeometry(0.62, 0.02, 30), toon('#2a2f5a'), 0, 0.005, -8, { ink: false });
   for (const sx of [-1, 1]) add(cab, new THREE.BoxGeometry(0.03, 0.025, 30), flat('#e05a5a'), sx * 0.31, 0.01, -8, { ink: false });
   add(cab, rbox(1.3, 0.08, 30, 0.03), toon('#ecebf4'), 0, 2.32, -8, { ink: 0.6 });
   S.strips = [-1, 1].map(sx => add(cab, new THREE.BoxGeometry(0.06, 0.02, 30), flat('#fff4dc'), sx * 0.66, 2.27, -8, { ink: false }));
   for (const sx of [-1, 1]) for (let i = 0; i < 9; i++) {
-    const b = add(cab, rbox(0.75, 0.42, 1.55, 0.06), toon('#e4e2ee'), sx * 1.12, 1.98, 1.2 - i * 1.6); b.rotation.z = sx * -0.28;
+    const b = add(cab, rbox(0.75, 0.42, 1.55, 0.06), toon('#e6e7ee'), sx * 1.12, 1.98, 1.2 - i * 1.6); b.rotation.z = sx * -0.28;
     add(b, new THREE.BoxGeometry(0.5, 0.04, 0.12), toon('#b8b6c8'), -sx * 0.05, -0.2, 0.0, { ink: 0.6 });
   }
   const sunsetM = new THREE.MeshBasicMaterial({ map: sunsetTex() });
@@ -51,7 +52,7 @@ export function buildCabin(scene) {
   const sign = canvasTex(256, 64, (x, w, h) => { x.fillStyle = '#e3262f'; x.fillRect(0, 0, w, h); x.fillStyle = '#fff'; x.font = '900 34px Montserrat'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('CREW ONLY', w / 2, h / 2 + 2); });
   add(S.door, new THREE.PlaneGeometry(0.5, 0.125), new THREE.MeshBasicMaterial({ map: sign }), 0.4, 1.6, 0.035, { ink: false });
   // seats
-  const seatM = toon('#2d4a9a'), coverM = toon('#f0eff6'), armM = toon('#9a9aae');
+  const seatM = toon('#3d5a96'), coverM = toon('#f0eff6'), armM = toon('#9a9aae');
   const seats = [];
   for (let r = 0; r < 13; r++) for (const sx of [-1, 1]) for (let c = 0; c < 3; c++) {
     const x = sx * (0.56 + c * 0.5), z = 0.4 - r * 0.85; const s = new THREE.Group(); s.position.set(x, 0, z); cab.add(s);
@@ -73,7 +74,7 @@ export function buildCabin(scene) {
   // passengers
   const looks = [
     { skin: '#f0c8a8', hair: '#6a4a2a', top: '#5a6a8a' }, { skin: '#8a5a3c', hair: '#1a1210', top: '#c84a4a' }, { skin: '#e8b890', hair: '#c8a060', top: '#3a8a6a', hairStyle: 'bun' },
-    { skin: '#5a3626', hair: '#120c0a', top: '#d8a040' }, { skin: '#f4d0b0', hair: '#3a2416', top: '#6a4a9a', hairStyle: 'long' }, { skin: '#c89070', hair: '#2a1d16', top: '#4a4a52', hairStyle: 'bald' },
+    { skin: '#5a3626', hair: '#120c0a', top: '#d8a040', hairStyle: 'curly' }, { skin: '#f4d0b0', hair: '#3a2416', top: '#6a4a9a', hairStyle: 'long' }, { skin: '#c89070', hair: '#2a1d16', top: '#4a4a52', hairStyle: 'bald', mustache: true },
   ];
   S.pass = []; let k = 0;
   for (const s of seats) {
@@ -86,12 +87,12 @@ export function buildCabin(scene) {
     S.pass.push({ p, s, ph: k * 0.7, tilt: (k % 3 - 1) * 0.25 });
   }
   S.talker = S.pass.find(o => o.s.r === 1 && o.s.sx === -1 && o.s.c === 0) || S.pass[0];
-  S.maya = makePerson({ skin: '#d8a074', hair: '#3a2416', top: '#ffc928', pants: '#3a5aa0', kid: true, scale: 0.9, hairStyle: 'long' });
+  S.maya = makePerson({ skin: '#d8a074', hair: '#3a2416', top: '#ffc928', pants: '#3a5aa0', kid: true, scale: 1.0, hairStyle: 'ponytail', outfit: 'hoodie', shoes: '#e8e8ee', sole: '#c8c8d0' });
   S.maya.group.position.set(1.56, 0.02, 0.38); S.maya.group.rotation.y = Math.PI; cab.add(S.maya.group);
-  S.agent = makePerson({ skin: '#c88a66', hair: '#1a1210', top: '#1f2024', pants: '#18191d', mustache: true, scale: 1.04 });
+  S.agent = makePerson({ skin: '#c88a66', hair: '#1a1210', top: '#25262c', pants: '#1c1d22', mustache: true, scale: 1.02, outfit: 'suit', earpiece: true, sole: '#2a2a2e' });
   add(S.agent.J.waist, rbox(0.05, 0.03, 0.02, 0.008), flat('#e3262f'), 0.1, 0.42, 0.115, { ink: 0.5 }); // red pin, same as the case stripe
   cab.add(S.agent.group);
-  S.attendant = makePerson({ skin: '#f0c8a8', hair: '#5a3a22', top: '#24306a', pants: '#24306a', hairStyle: 'bun', scale: 0.98 });
+  S.attendant = makePerson({ skin: '#f0c8a8', hair: '#5a3a22', top: '#24306a', pants: '#24306a', hairStyle: 'bun', scale: 0.96, outfit: 'uniform', shoes: '#1a1a22', sole: '#1a1a22' });
   add(S.attendant.J.neck, sph(0.06, 1.3, 0.6, 1.1), toon('#e3262f'), 0, 0.0, 0.04, { ink: 0.7 });
   cab.add(S.attendant.group);
   // the case

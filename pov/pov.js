@@ -110,22 +110,54 @@ export function makePerson(o = {}) {
 export const flap = (t, a, b) => (t >= a && t <= b ? 0.3 + 0.7 * Math.abs(Math.sin(t * 14)) * Math.abs(Math.sin(t * 4.3 + 1)) : 0);
 
 // ---------- renderer with fisheye ----------
-export function makeRenderer() {
+export function makeRenderer(opt = {}) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
   renderer.setSize(RW, RH, false); renderer.outputColorSpace = THREE.SRGBColorSpace;
-  const rt = new THREE.WebGLRenderTarget(RW * 1.25, RH * 1.25, { samples: 4, colorSpace: THREE.SRGBColorSpace });
+  const SW = Math.round(RW * 1.25), SH = Math.round(RH * 1.25);
+  const rt = new THREE.WebGLRenderTarget(SW, SH, { samples: 4, colorSpace: THREE.SRGBColorSpace });
+  const rtN = new THREE.WebGLRenderTarget(SW, SH, { type: THREE.HalfFloatType }); rtN.depthTexture = new THREE.DepthTexture(SW, SH); rtN.depthTexture.type = THREE.FloatType;
+  const normMat = new THREE.MeshNormalMaterial({ side: THREE.DoubleSide });
   const fish = new THREE.ShaderMaterial({
-    uniforms: { tex: { value: rt.texture }, k: { value: 0.42 }, asp: { value: RW / RH } },
+    uniforms: { tex: { value: rt.texture }, nrm: { value: rtN.texture }, dep: { value: rtN.depthTexture }, k: { value: 0.42 }, asp: { value: RW / RH }, px: { value: new THREE.Vector2(1 / SW, 1 / SH) },
+      near: { value: 0.03 }, far: { value: 60 }, boil: { value: 0 }, inkCol: { value: new THREE.Color('#17131c') }, lineW: { value: 1.6 } },
     vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`,
-    fragmentShader: `uniform sampler2D tex; uniform float k, asp; varying vec2 vUv;
-      void main(){ vec2 p = vUv - 0.5; p.x *= asp; float r2 = dot(p,p); float cr2 = 0.25 + 0.25*asp*asp; float s = 1.0/(1.0 + k*cr2);
-        vec2 q = p * (1.0 + k*r2) * s; q.x /= asp; vec2 uv = q + 0.5; vec4 c = texture2D(tex, uv);
-        float v = smoothstep(0.95, 0.35, length(p*vec2(1.0,0.9))); gl_FragColor = vec4(c.rgb * mix(0.78, 1.0, v), 1.0); }`,
+    fragmentShader: `uniform sampler2D tex, nrm, dep; uniform float k, asp, near, far, boil, lineW; uniform vec2 px; uniform vec3 inkCol; varying vec2 vUv;
+      float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+      float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f); return mix(mix(h(i), h(i+vec2(1,0)), f.x), mix(h(i+vec2(0,1)), h(i+vec2(1,1)), f.x), f.y); }
+      float lin(float d){ float z = d * 2.0 - 1.0; return 2.0 * near * far / (far + near - z * (far - near)); }
+      vec3 N(vec2 u){ vec3 c = texture2D(nrm, u).xyz; return dot(c,c) < 0.001 ? vec3(0.0) : normalize(c * 2.0 - 1.0); }
+      void main(){
+        vec2 p = vUv - 0.5; p.x *= asp; float r2 = dot(p,p); float cr2 = 0.25 + 0.25*asp*asp; float s = 1.0/(1.0 + k*cr2);
+        vec2 q = p * (1.0 + k*r2) * s; q.x /= asp; vec2 uv = q + 0.5;
+        // hand wobble: lines boil every few frames
+        vec2 wob = (vec2(vn(uv*9.0 + boil*7.13), vn(uv*9.0 + 31.0 + boil*3.71)) - 0.5) * 0.0028;
+        vec2 eu = uv + wob;
+        vec3 c = texture2D(tex, uv + wob*0.25).rgb;
+        // edges from normals + depth
+        vec2 o = px * lineW; float d0 = lin(texture2D(dep, eu).r); vec3 n0 = N(eu);
+        float en = 0.0;
+        for (int i = 0; i < 4; i++) { vec2 dd = i == 0 ? vec2(o.x,0) : i == 1 ? vec2(-o.x,0) : i == 2 ? vec2(0,o.y) : vec2(0,-o.y); en += 1.0 - dot(n0, N(eu+dd)); }
+        float dl = lin(texture2D(dep, eu - vec2(o.x,0)).r), dr = lin(texture2D(dep, eu + vec2(o.x,0)).r), du = lin(texture2D(dep, eu + vec2(0,o.y)).r), dd2 = lin(texture2D(dep, eu - vec2(0,o.y)).r);
+        float ed = (abs(dl + dr - 2.0*d0) + abs(du + dd2 - 2.0*d0)) / max(0.3, d0);
+        float edge = max(smoothstep(0.35, 0.8, en), smoothstep(0.08, 0.16, ed));
+        edge *= 0.75 + 0.25 * vn(uv*40.0 + boil);
+        // paint texture on fills
+        float pn = vn(uv*vec2(18.0, 32.0) + boil*0.3) * 0.6 + vn(uv*vec2(70.0,120.0)) * 0.4;
+        c *= 0.93 + 0.12 * pn;
+        c = mix(c, inkCol, clamp(edge, 0.0, 1.0));
+        float v = smoothstep(0.95, 0.35, length(p*vec2(1.0,0.9))); gl_FragColor = vec4(c * mix(0.8, 1.0, v), 1.0); }`,
   });
   const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), fish); const qs = new THREE.Scene(); qs.add(quad); const qc = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   return {
     renderer, fish,
-    render(scene, camera) { renderer.setRenderTarget(rt); renderer.render(scene, camera); renderer.setRenderTarget(null); renderer.render(qs, qc); return renderer.domElement; },
+    render(scene, camera, t = 0) {
+      fish.uniforms.boil.value = Math.floor(t * 8); fish.uniforms.near.value = camera.near; fish.uniforms.far.value = camera.far;
+      renderer.setRenderTarget(rt); renderer.render(scene, camera);
+      const bg = scene.background; scene.background = null; scene.overrideMaterial = normMat;
+      const hidden = []; scene.traverse(o => { if (o.isMesh && (o.material === inkMat || o.material.isShaderMaterial || o.userData.noEdge)) { if (o.visible) { hidden.push(o); o.visible = false; } } });
+      renderer.setRenderTarget(rtN); renderer.setClearColor(0x000000, 1); renderer.clear(); renderer.render(scene, camera);
+      hidden.forEach(o => (o.visible = true)); scene.overrideMaterial = null; scene.background = bg;
+      renderer.setRenderTarget(null); renderer.render(qs, qc); return renderer.domElement; },
   };
 }
 
